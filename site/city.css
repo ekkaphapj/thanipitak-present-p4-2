@@ -41,6 +41,7 @@
   width: 100%;
   height: 100%;
 }
+.city-routes { z-index: 1; }
 .city-markers { z-index: 3; }
 .city-location {
   position: absolute;
@@ -73,6 +74,52 @@
   font-weight: 600;
   white-space: nowrap;
 }
+.city-hub-node {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, -50%) scale(var(--hub-scale, 1));
+  transform-origin: center center;
+}
+.city-hub-orb {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(22, 48, 70, 0.94), rgba(10, 22, 36, 0.96));
+  border: 2.5px solid #f2c76e;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.52), 0 0 28px rgba(242, 199, 110, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.city-hub-orb::before {
+  content: "";
+  position: absolute;
+  inset: -11px;
+  border-radius: 50%;
+  border: 2px dashed rgba(104, 241, 208, 0.72);
+}
+.city-hub-orb img {
+  width: 76px;
+  height: 82px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+}
+.city-hub-label {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 7px);
+  transform: translateX(-50%);
+  padding: 4px 14px;
+  border: 1.5px solid #f2c76e;
+  border-radius: 999px;
+  background: #0f2436f5;
+  color: #fff5d6;
+  font-size: 20px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px #0d151a70;
+}
 .city-cast { isolation: isolate; z-index: 2; }
 .city-person {
   position: absolute;
@@ -102,20 +149,40 @@
 }
 .city-person-left img { transform: translate(-50%, calc(-100% + var(--bob, 0px))) scaleX(-1); }
 .city-student img { height: 68px; }
+.city-person-role {
+  position: absolute;
+  left: 0;
+  top: -83px;
+  transform: translate(-50%, -100%);
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 248, 246, 0.48);
+  background: rgba(11, 24, 36, 0.92);
+  color: #f4fbfa;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.48);
+}
+.city-student .city-person-role { top: -70px; }
 .city-person-notice {
   position: absolute;
-  left: 13px;
-  top: -50px;
-  padding: 1px 5px;
-  border-radius: 4px;
+  left: 0;
+  top: -106px;
+  transform: translate(-50%, -100%);
+  padding: 1px 7px;
+  border-radius: 6px;
   border: 1px solid var(--notice-color);
   box-shadow: 0 0 var(--signal-glow, 6px) var(--notice-color);
   background: #182b38;
   color: var(--notice-color);
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 600;
+  line-height: 1.35;
   white-space: nowrap;
 }
+.city-student .city-person-notice { top: -93px; }
 .city-camera {
   position: absolute;
   left: 55px;
