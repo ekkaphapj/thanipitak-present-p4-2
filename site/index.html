@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><title>ธานีพิทักษ์ · Motion</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Prompt;font-weight:400;src:url(fonts/prompt-thai-400-normal.woff2);unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Prompt;font-weight:500;src:url(fonts/prompt-thai-500-normal.woff2);unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Prompt;font-weight:600;src:url(fonts/prompt-thai-600-normal.woff2);unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Prompt;font-weight:700;src:url(fonts/prompt-thai-700-normal.woff2);unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Prompt;font-weight:800;src:url(fonts/prompt-thai-800-normal.woff2);unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Prompt;font-weight:400;src:url(fonts/prompt-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212,U+00D7}
+@font-face{font-family:Prompt;font-weight:500;src:url(fonts/prompt-latin-500-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212,U+00D7}
+@font-face{font-family:Prompt;font-weight:600;src:url(fonts/prompt-latin-600-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212,U+00D7}
+@font-face{font-family:Prompt;font-weight:700;src:url(fonts/prompt-latin-700-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212,U+00D7}
+@font-face{font-family:Prompt;font-weight:800;src:url(fonts/prompt-latin-800-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212,U+00D7}
+:root{--ink:#080b14;--tx:#f3f5fa;--mu:#a3acc2;--red:#e0405f;--red2:#7d1f3a;--gold:#f2c76e;--teal:#34c9a6;--blue:#3fa4ff;--orange:#ff8a1f;--yellow:#ffd23f;--card:rgba(255,255,255,.055);--bd:rgba(255,255,255,.13)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#000;height:100%;overflow:hidden;font-family:Prompt,'Noto Sans Thai',sans-serif;color:var(--tx)}
+#stage{position:absolute;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:var(--ink)}
+#bg,#grid-wrap{position:absolute;inset:0}
+#grid-wrap{overflow:hidden;opacity:.5}
+#grid{position:absolute;left:-60px;top:-60px;width:2040px;height:1200px;background-image:radial-gradient(rgba(255,255,255,.10) 1.4px,transparent 1.6px);background-size:60px 60px}
+.scene{position:absolute;inset:0;display:none;transform-origin:50% 50%}
+.abs{position:absolute}
+.card{position:absolute;background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.035));border:1.5px solid var(--bd);border-radius:30px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.kick{position:absolute;font-weight:600;font-size:30px;letter-spacing:.06em;color:var(--gold)}
+.h1{position:absolute;font-weight:700;font-size:74px;line-height:1.28}
+.h2{position:absolute;font-weight:700;font-size:58px;line-height:1.28}
+.p{position:absolute;font-weight:400;font-size:38px;line-height:1.5;color:var(--mu)}
+.c{text-align:center}
+.pill{position:absolute;display:flex;align-items:center;justify-content:center;gap:14px;border-radius:999px;font-weight:600;white-space:nowrap}
+.ico{position:absolute;overflow:visible}
+.ico svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.tag{position:absolute;right:96px;top:62px;font-weight:500;font-size:26px;color:var(--mu);padding:10px 26px;border:1.5px solid var(--bd);border-radius:999px;background:rgba(255,255,255,.04)}
+#hud{position:absolute;inset:0;z-index:50;pointer-events:none}
+#hud .brand{position:absolute;left:96px;top:44px;display:flex;align-items:center;gap:16px;font-weight:700;font-size:30px;letter-spacing:.02em}
+#hud .brand img{width:60px;height:64px;object-fit:contain}
+#hud .brand span{opacity:.62;font-weight:500;font-size:24px;margin-left:6px}
+#progwrap{position:absolute;left:0;bottom:0;width:100%;height:5px;background:rgba(255,255,255,.07)}
+#prog{height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--gold))}
+#clock{position:absolute;right:20px;bottom:14px;font-size:18px;opacity:.5}
+body.render #clock{display:none}
+.note{position:absolute;font-size:25px;color:#8d97ae;line-height:1.45}
+.dim{color:var(--mu)}
+.gold{color:var(--gold)}.red{color:var(--red)}.teal{color:var(--teal)}.blue{color:var(--blue)}.orange{color:var(--orange)}.yellow{color:var(--yellow)}
+
+#ui{position:fixed;left:0;right:0;bottom:0;z-index:99;display:flex;flex-direction:column;gap:8px;padding:10px 16px 12px;background:linear-gradient(transparent,rgba(0,0,0,.88) 40%);font-family:Prompt,sans-serif;color:#fff}
+#sub{text-align:center;font-size:clamp(14px,2.1vw,26px);line-height:1.5;min-height:1.5em;text-shadow:0 2px 8px #000;padding:0 8vw}
+#audio-status{text-align:center;font-size:14px;color:#f8daad}
+#audio-retry{margin-left:8px;padding:3px 10px;border:1px solid #edc483;border-radius:8px;color:#fff;background:#322719;font:inherit;cursor:pointer}
+#bar{display:flex;align-items:center;gap:10px}
+#bar button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:6px 16px;font:600 15px Prompt,sans-serif;cursor:pointer}
+#bar button:hover{background:rgba(242,199,110,.3)}
+#dots{display:flex;gap:5px;flex:1;align-items:center}
+#dots i{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.22);cursor:pointer;position:relative}
+#dots i.on{background:#f2c76e}#dots i.done{background:rgba(242,199,110,.5)}
+#sn{font-size:14px;opacity:.85;min-width:190px;text-align:right}
+#start{position:fixed;inset:0;z-index:200;background:rgba(5,8,16,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;font-family:Prompt,sans-serif;color:#fff}
+#start button{font:700 28px Prompt,sans-serif;padding:16px 44px;border-radius:999px;border:0;background:linear-gradient(90deg,#e0405f,#f2c76e);color:#111;cursor:pointer}
+#start small{opacity:.7;font-size:16px;max-width:560px;text-align:center;line-height:1.6}
+</style>
+<link rel="stylesheet" href="city.css">
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div><div id="grid-wrap"><div id="grid"></div></div>
+  <div id="hud"><div class="brand"><img src="assets/thani-logo.png"><div>ธานีพิทักษ์<span>ตำรวจภูธรภาค 4</span></div></div><div id="progwrap"><div id="prog"></div></div><div id="clock"></div></div>
+</div>
+<script src="engine.js"></script>
+<script src="narration.js"></script>
+<script src="common.js"></script>
+<script src="scenes1.js"></script>
+<script src="scenes2.js"></script>
+<script src="scenes3.js"></script>
+<script src="scenes4.js"></script>
+<script src="scenes5.js"></script>
+<script src="scenes6.js"></script>
+<script src="scenes7.js"></script>
+<script>finish(window.__END||0);</script>
+<div id="start"><img src="assets/thani-logo.png" style="height:120px"><div style="font-size:34px;font-weight:700">ธานีพิทักษ์ · แอนิเมชันนำเสนอ</div>
+<button id="go">▶ เริ่มเล่นพร้อมเสียงบรรยาย</button><button id="goq" style="font-size:18px;padding:10px 28px;background:rgba(255,255,255,.14);color:#fff">เล่นแบบไม่มีเสียง</button>
+<small>เล่นอัตโนมัติ หรือกดเลื่อนทีละฉากได้ · คีย์ลัด: Space หยุด/เล่น · ← → เปลี่ยนฉาก<br>ตัวละครและข้อมูลส่วนบุคคลในภาพประกอบเป็นข้อมูลสมมติ</small></div>
+<div id="ui"><div id="audio-status" hidden><span id="audio-message" role="status"></span><button id="audio-retry" hidden>ลองโหลดอีกครั้ง</button></div><div id="sub"></div><div id="bar"><button id="prev">⏮ ก่อนหน้า</button><button id="pp">⏸ หยุด</button><button id="next">ถัดไป ⏭</button><div id="dots"></div><button id="mute">🔊 เสียง</button><button id="fs">⛶</button><div id="sn"></div></div></div>
+<script src="player.js"></script>
+
+</body></html>
