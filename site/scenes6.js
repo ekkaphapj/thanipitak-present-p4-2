@@ -6,17 +6,21 @@
   const frameWidth = W, frameHeight = H;
   const wide = [mapWidth / 2, mapHeight / 2, 1280 / mapWidth];
   const wideScale = Math.max(frameWidth / mapWidth, frameHeight / mapHeight);
+
   const sites = {
-    police: { at: [214, 298], name: 'สถานีตำรวจ' },
-    health: { at: [379, 108], name: 'โรงพยาบาล' },
-    hub: { at: [750, 355], name: 'ธานีพิทักษ์', logo: true },
-    school: { at: [1412, 454], name: 'โรงเรียน' },
-    home: { at: [597, 548], name: 'บ้านที่ติดตามอาการ' },
-    tip: { at: [1122, 610], name: 'บ้านตามพิกัดเบาะแส' },
-    headmanOffice: { at: [876, 560], name: 'ที่ทำการผู้ใหญ่บ้าน' },
-    incident: { at: [930, 729], name: 'จุดรับแจ้งเหตุ' },
-    building: { at: [1378, 413], name: 'ตึก B · ชั้น 2' },
+    police: { at: [155, 175], name: 'สถานีตำรวจ' },
+    center191: { at: [468, 102], name: 'ศูนย์แจ้งเหตุ 191' },
+    health: { at: [120, 445], name: 'โรงพยาบาล' },
+    hub: { at: [705, 295], name: 'ธานีพิทักษ์', logo: 'assets/thani-logo.png', hubStyle: 'thani' },
+    shield: { at: [925, 295], name: 'Police Shield', logo: 'assets/logo-sos.png', hubStyle: 'shield' },
+    home: { at: [610, 555], name: 'บ้านผู้ป่วย' },
+    headmanOffice: { at: [875, 535], name: 'ที่ทำการผู้ใหญ่บ้าน' },
+    tip: { at: [1155, 560], name: 'บ้านตามพิกัดเบาะแส' },
+    incident: { at: [1160, 740], name: 'จุดรับแจ้งเหตุ' },
+    school: { at: [1295, 148], name: 'โรงเรียน' },
+    building: { at: [1510, 268], name: 'ตึก B · ชั้น 2' },
   };
+
   const colors = { teal: '#68f1d0', blue: '#7ac7ff', amber: '#ffd382', red: '#ff947e' };
   const arrowPalette = {
     teal: { main: '#10e8b8', glow: 'rgba(16, 232, 184, 0.50)', hi: '#d6fff5' },
@@ -29,254 +33,357 @@
     police: 'ตำรวจ', nurse: 'สาธารณสุข', volunteer: 'อสม.', headman: 'ผู้ใหญ่บ้าน',
     teacher: 'ครู', student: 'นักเรียน', relative: 'ญาติ', resident: 'ผู้ป่วย',
   };
+
+  const policeDoor = [285, 315];
+  const center191Door = [465, 250];
+  const healthDoor = [242, 595];
   const home = {
-    family: [596, 682], patient: [638, 686], nurse: [546, 675], volunteer: [496, 673],
+    patient: [674, 772],
+    family: [612, 768],
+    nurse: [548, 766],
+    volunteer: [484, 764],
+    policeVisit: [418, 762],
   };
-  const patrolOrigin = [411, 633];
-  const patrolRoute = [[411, 633], [445, 664], [552, 683], [729, 705], [863, 724]];
-  const schoolGate = [1363, 751];
-  const track = (role, from, to, path, color, label, who) => ({role, from, to, path, color, label, who});
+  const headmanGate = [882, 768];
+  const tipFront = [1140, 768];
+  const callerSpot = [1252, 772];
+  const patrolOrigin1 = [340, 775];
+  const patrolOrigin2 = [740, 825];
+  const patrolRoute1 = [[340, 775], [340, 825], [640, 825], [1135, 825]];
+  const patrolRoute2 = [[740, 825], [960, 825], [1175, 825]];
+  const schoolGate = [1372, 492];
+
+  const track = (role, from, to, path, color, label, who) => ({ role, from, to, path, color, label, who });
   const at = (role, x, y, color, label, who) => track(role, 0, 0, [[x, y]], color, label, who);
-  const wire = (from, to, color, points) => ({from, to, color, points});
+  const wire = (from, to, color, points, label, labelT = 0.5) => ({ from, to, color, points, label, labelT });
+
   const local = {
-    family: at('relative', ...home.family),
+    family: at('relative', ...home.family, undefined, undefined, 'ผู้ดูแล (ญาติ)'),
     patient: at('resident', ...home.patient),
     nurse: at('nurse', ...home.nurse),
     volunteer: at('volunteer', ...home.volunteer),
-    police: at('police', 230, 440),
-    responder: at('police', 414, 640, undefined, undefined, 'สายตรวจ'),
-    health: at('nurse', 365, 245),
-    headman: at('headman', 880, 708),
-    caller: at('relative', 966, 747, undefined, undefined, 'ผู้แจ้งเหตุ'),
-    teacher: at('teacher', 1288, 557),
-    student: at('student', 1340, 587),
+    police: at('police', ...policeDoor, undefined, undefined, 'ตำรวจ สภ.'),
+    center191: at('police', ...center191Door, undefined, undefined, 'ศูนย์ 191'),
+    responder: at('police', ...patrolOrigin1, undefined, undefined, 'สายตรวจ'),
+    health: at('nurse', ...healthDoor),
+    headman: at('headman', ...headmanGate),
+    caller: at('relative', ...callerSpot, undefined, undefined, 'ผู้แจ้งเหตุ'),
+    teacher: at('teacher', 1270, 295),
+    student: at('student', 1335, 312),
   };
+
   const groups = {
-    data: ['ข้อมูลร่วมกัน', ['ลงข้อมูล', 'ตรวจสอบ', 'บันทึกเข้าระบบ']],
-    visit: ['ตรวจเยี่ยมที่บ้าน', ['ดูข้อมูลก่อนออกเยี่ยม', 'พบผู้ป่วยและญาติ', 'บันทึกผลการเยี่ยม']],
-    risk: ['ติดตามอาการในพื้นที่', ['ญาติส่งรายงาน', 'แจ้งทีมเมื่อเสี่ยงสูง', 'ตรวจเยี่ยมร่วมกัน']],
+    data: ['ดูแลผู้ป่วยประจำวัน', ['ลงทะเบียนผู้ดูแล', 'ญาติรายงานทุกวัน · วิเคราะห์อัตโนมัติ', 'อสม. เยี่ยมและบันทึกผล']],
+    visit: ['ดูแลผู้ป่วยประจำวัน', ['ลงทะเบียนผู้ดูแล', 'ญาติรายงานทุกวัน · วิเคราะห์อัตโนมัติ', 'อสม. เยี่ยมและบันทึกผล']],
+    risk: ['เมื่อพบอาการเสี่ยง', ['ระบบวิเคราะห์พบความเสี่ยง', 'แจ้งเตือนตำรวจและภาคีอัตโนมัติ', 'ดูแลจนปกติ · สถานะกลับมาปกติ']],
     tips: ['แจ้งเบาะแสยาเสพติด', ['รับเบาะแสหลายช่องทาง', 'เจ้าหน้าที่ตรวจสอบพิกัด', 'ผู้แจ้งติดตามผล']],
-    sos: ['แจ้งเหตุในชุมชน', ['โทรและประสานตามขั้นตอน', 'ส่งพิกัดผ่าน Police Shield', 'ศูนย์เห็นสายตรวจที่กำลังไป']],
-    school: ['แจ้งเหตุในโรงเรียน', ['แจ้งเหตุและเลือกอาคาร', 'ตำรวจเห็นแผนผัง', 'ประกาศพร้อมเตือนมือถือ', 'ครูพานักเรียนไปทางออก']],
-    medical: ['ช่วยเหลือผู้ป่วย', ['ญาติหรือเพื่อนบ้านกดแจ้ง', 'ทีมในพื้นที่เข้าช่วย']],
+    sos: ['แจ้งเหตุ Police Shield · ตำรวจเท่านั้น', ['โทรแจ้ง 191 แบบเดิม', 'ส่งตรง Police Shield → สภ./สายตรวจ/191', 'ศูนย์เห็นสายตรวจที่กำลังไป']],
+    school: ['แจ้งเหตุในโรงเรียน · School Shield', ['School Shield → Police Shield (ตำรวจ)', 'ตำรวจเห็นแผนผังอาคาร', 'ประกาศพร้อมเตือนมือถือ', 'ครูพานักเรียนไปทางออก']],
+    medical: ['เหตุฉุกเฉินผู้ป่วย · Police Shield', ['กด SOS · ดึงข้อมูลจากธานีพิทักษ์', 'ตำรวจ 191 และภาคีเข้าช่วย']],
   };
+
   const timeline = [
     {
-      key: 'overview', side: 'right', focus: wide, pins: ['police', 'health', 'hub', 'school', 'headmanOffice'], color: 'teal',
-      title: 'หนึ่งชุมชน หลายฝ่ายดูแล', note: 'ดูว่าแต่ละฝ่ายใช้ข้อมูลและรับแจ้งเหตุร่วมกันอย่างไร',
-      cast: [local.police, local.health, local.family, local.headman, local.teacher],
+      key: 'overview', side: 'right', focus: wide,
+      pins: ['police', 'center191', 'health', 'hub', 'shield', 'school', 'headmanOffice'],
+      color: 'teal',
+      title: 'หนึ่งชุมชน สองระบบเชื่อมถึงกัน',
+      note: 'ธานีพิทักษ์ดูแลข้อมูลบุคคลร่วมกับภาคี ส่วน Police Shield รับแจ้งเหตุฉุกเฉิน',
+      cast: [local.police, local.center191, local.health, local.family, local.headman, local.teacher],
     },
     {
-      key: 'register', group: 'data', step: 0, focus: [598, 570, 1.05], pins: ['home'], color: 'teal',
-      title: 'เริ่มที่หน้าบ้าน', note: 'ญาติ อสม. และเจ้าหน้าที่ช่วยกันลงข้อมูลเบื้องต้น',
-      cast: [at('relative', ...home.family, 'teal', 'ลงข้อมูล'), local.patient, at('volunteer', ...home.volunteer, 'teal', 'ช่วยบันทึก')],
+      key: 'register', group: 'data', step: 0, focus: [615, 520, .96],
+      pins: ['home', 'hub'], color: 'teal', hubTag: 'ลงทะเบียนผู้ดูแล',
+      title: 'ลงทะเบียนผู้ดูแลในระบบ',
+      note: 'เจ้าหน้าที่ลงทะเบียนญาติเป็นผู้ดูแล ผูกข้อมูลกับผู้ป่วยในธานีพิทักษ์',
+      cast: [
+        at('volunteer', ...home.volunteer, 'teal', 'ลงทะเบียนผู้ดูแล', 'เจ้าหน้าที่/อสม.'),
+        at('relative', ...home.family, 'teal', 'ผู้ดูแลหลัก', 'ผู้ดูแล (ญาติ)'),
+        local.patient,
+      ],
       wires: [
-        wire(1.4, 7.1, 'teal', [[596, 682], [546, 680], [485, 668]]),
-        wire(2.2, 7.1, 'teal', [[496, 673], [468, 662], [435, 650], [452, 575]]),
+        wire(1.0, 7.2, 'teal', [[484, 780], [548, 785], [612, 780]]),
+        wire(2.2, 7.4, 'teal', [[612, 742], [665, 520], [705, 355]], 'บันทึกผู้ดูแล', 0.74),
       ],
     },
     {
-      key: 'verify', group: 'data', step: 1, focus: [510, 410, .94], pins: ['police', 'hub', 'headmanOffice'], color: 'teal',
-      title: 'ตำรวจตรวจสอบก่อน', note: 'ข้อมูลที่ตรวจสอบแล้วจึงเข้าสู่ระบบธานีพิทักษ์',
-      follow: [4.6, 2],
-      cast: [at('police', 230, 440, 'teal', 'ตรวจสอบ'), local.headman],
+      key: 'verify', group: 'data', step: 1, focus: [640, 520, .96],
+      pins: ['home', 'hub'], color: 'teal', hubTag: 'วิเคราะห์อัตโนมัติ · ปกติ',
+      title: 'รายงานประจำวันและวิเคราะห์อัตโนมัติ',
+      note: 'ญาติรายงานอาการผู้ป่วยทุกวัน ระบบวิเคราะห์อัตโนมัติว่าอาการปกติหรือต้องเฝ้าระวัง',
+      cast: [
+        at('relative', ...home.family, 'teal', 'รายงานอาการทุกวัน', 'ผู้ดูแล (ญาติ)'),
+        local.patient,
+      ],
       wires: [
-        wire(.6, 3.6, 'blue', [[596, 660], [417, 649], [476, 439], [230, 440]]),
-        wire(4.1, 7.4, 'teal', [[230, 440], [466, 449], [544, 410], [750, 355]]),
+        wire(.9, 7.4, 'teal', [[612, 742], [665, 520], [705, 355]], 'วิเคราะห์อัตโนมัติ', 0.74),
       ],
     },
     {
-      key: 'visit', group: 'visit', step: 0, focus: [548, 620, 1.13], pins: ['home', 'hub'], color: 'teal',
-      title: 'ใช้ข้อมูลชุดเดียวกัน', note: 'สาธารณสุขและ อสม. นัดหมายแล้วไปเยี่ยมผู้ป่วยและญาติ',
-      follow: [4.6, 1],
+      key: 'visit', group: 'visit', step: 2, focus: [575, 605, 1.05],
+      pins: ['home', 'hub'], color: 'teal', hubTag: 'ดูข้อมูลก่อนเยี่ยมบ้าน',
+      title: 'อสม. ออกเยี่ยมและลงผล',
+      note: 'เจ้าหน้าที่ อสม. และสาธารณสุขใช้ข้อมูลล่าสุดเข้าเยี่ยมผู้ป่วยที่บ้าน',
       cast: [
         local.family, local.patient,
-        track('nurse', 2.6, 6.9, [[448, 660], [492, 668], home.nurse]),
-        track('volunteer', 3.2, 7.5, [[392, 646], [446, 660], home.volunteer]),
+        track('volunteer', 1.8, 6.4, [[415, 762], [452, 763], home.volunteer], 'teal', 'อสม. เยี่ยมบ้าน'),
+        track('nurse', 2.4, 7.0, [[340, 690], [412, 760], home.nurse], 'teal', 'สาธารณสุข'),
       ],
       wires: [
-        wire(.4, 3.6, 'teal', [[750, 355], [536, 476], [470, 648], [448, 660]]),
-        wire(2.5, 8.5, 'teal', [[419, 658], [472, 669], [546, 675]]),
+        wire(.4, 3.8, 'teal', [[705, 355], [530, 495], [440, 742]]),
       ],
     },
     {
-      key: 'record', group: 'visit', step: 2, focus: [603, 560, 1.06], pins: ['hub', 'home'], color: 'teal',
-      title: 'บันทึกผลหลังเยี่ยม', note: 'ทีมที่มีสิทธิ์เปิดดูความคืบหน้าได้จากข้อมูลชุดเดียวกัน',
-      cast: [local.family, local.patient, at('nurse', ...home.nurse, 'teal', 'บันทึกผล'), local.volunteer],
-      wires: [wire(1.1, 6.7, 'teal', [[546, 675], [484, 666], [536, 476], [750, 355]])],
+      key: 'record', group: 'visit', step: 2, focus: [615, 525, .98],
+      pins: ['hub', 'home'], color: 'teal', hubTag: 'บันทึกผลการตรวจเยี่ยม',
+      title: 'บันทึกผลการตรวจเยี่ยม',
+      note: 'อสม. บันทึกผลการเยี่ยมเข้าระบบ เพื่อให้ทุกฝ่ายเห็นความคืบหน้าเดียวกัน',
+      cast: [local.family, local.patient, at('volunteer', ...home.volunteer, 'teal', 'บันทึกผลเยี่ยม'), local.nurse],
+      wires: [wire(1.0, 6.8, 'teal', [[484, 742], [585, 520], [705, 355]], 'ลงผลตรวจเยี่ยม', 0.74)],
     },
     {
-      key: 'daily', group: 'risk', step: 0, focus: [610, 638, 1.21], pins: ['home', 'hub'], color: 'teal',
-      title: 'รายงานจากมือถือ', note: 'ญาติส่งข้อมูลอาการประจำวันจากที่บ้าน',
-      cast: [at('relative', ...home.family, 'teal', 'ส่งรายงาน'), local.patient],
-      wires: [wire(1.8, 6.2, 'teal', [[596, 682], [505, 668], [536, 476], [750, 355]])],
+      key: 'daily', group: 'risk', step: 0, focus: [635, 520, .98],
+      pins: ['home', 'hub'], color: 'red', hubTag: 'วิเคราะห์อัตโนมัติ · พบอาการเสี่ยง!',
+      title: 'ระบบวิเคราะห์พบอาการเสี่ยง',
+      note: 'หากวันหนึ่งญาติส่งอาการผิดปกติ ระบบวิเคราะห์อัตโนมัติว่าเสี่ยงและยกระดับทันที',
+      cast: [at('relative', ...home.family, 'red', 'รายงานอาการเสี่ยง', 'ผู้ดูแล (ญาติ)'), local.patient],
+      wires: [wire(1.2, 6.6, 'red', [[612, 742], [665, 520], [705, 355]], 'พบอาการเสี่ยง', 0.74)],
     },
     {
-      key: 'risk', group: 'risk', step: 1, focus: wide, pins: ['home', 'police', 'health', 'hub', 'headmanOffice'], color: 'red',
-      title: 'พบความเสี่ยงสูง', note: 'ระบบเตือนเฉพาะตำรวจ สาธารณสุข อสม. และผู้นำชุมชนที่ดูแลพื้นที่',
+      key: 'risk', group: 'risk', step: 1, focus: wide,
+      pins: ['home', 'police', 'health', 'hub', 'headmanOffice'], color: 'red', hubTag: 'แจ้งเตือนอัตโนมัติทุกภาคี',
+      title: 'แจ้งตำรวจและภาคีอัตโนมัติ',
+      note: 'ธานีพิทักษ์แจ้งเตือนตำรวจ สาธารณสุข อสม. และผู้ใหญ่บ้านในพื้นที่ทันที',
       cast: [
-        at('relative', ...home.family, 'red', 'เสี่ยงสูง'), local.patient,
-        at('police', 230, 440, 'red', 'รับแจ้งเตือน'), at('nurse', 365, 245, 'red', 'รับแจ้งเตือน'),
-        at('volunteer', 472, 661, 'red', 'รับแจ้งเตือน'), at('headman', 880, 708, 'red', 'รับแจ้งเตือน'),
+        at('relative', ...home.family, 'red', 'เสี่ยงสูง', 'ผู้ดูแล (ญาติ)'), local.patient,
+        at('police', ...policeDoor, 'red', 'รับแจ้งเตือน', 'ตำรวจ สภ.'),
+        at('nurse', ...healthDoor, 'red', 'รับแจ้งเตือน'),
+        at('volunteer', 440, 762, 'red', 'รับแจ้งเตือน'),
+        at('headman', ...headmanGate, 'red', 'รับแจ้งเตือน'),
       ],
       wires: [
-        wire(.9, 4.8, 'red', [[596, 682], [500, 665], [536, 476], [750, 355]]),
-        wire(3.0, 9.8, 'red', [[750, 355], [520, 420], [230, 440]]),
-        wire(3.3, 9.8, 'red', [[750, 355], [560, 290], [365, 245]]),
-        wire(3.6, 9.8, 'red', [[750, 355], [536, 476], [472, 661]]),
-        wire(3.9, 9.8, 'red', [[750, 355], [815, 480], [835, 650], [880, 708]]),
+        wire(.8, 4.4, 'red', [[612, 742], [652, 540], [705, 355]]),
+        wire(2.6, 9.6, 'red', [[705, 295], [485, 295], policeDoor]),
+        wire(2.9, 9.6, 'red', [[705, 325], [450, 445], healthDoor]),
+        wire(3.2, 9.6, 'red', [[705, 355], [535, 515], [440, 742]]),
+        wire(3.5, 9.6, 'red', [[705, 355], [815, 505], headmanGate]),
       ],
     },
     {
-      key: 'assemble', group: 'risk', step: 2, focus: [581, 633, 1.15], pins: ['home'], color: 'teal',
-      title: 'ทีมพื้นที่มาเยี่ยมร่วมกัน', note: 'ผู้ได้รับแจ้งมาประเมินอาการและประสานการดูแล',
+      key: 'assemble', group: 'risk', step: 2, focus: [615, 520, .96],
+      pins: ['home', 'hub'], color: 'teal', hubTag: 'สถานะกลับมาเป็นปกติ',
+      title: 'ดูแลจนปกติ · สถานะกลับมาปกติ',
+      note: 'ตำรวจและภาคีเข้าช่วยดูแลจนปกติ แล้วลงผลในระบบให้สถานะกลับมาปกติ',
       cast: [
-        local.family, local.patient,
-        track('nurse', 1.4, 5.1, [[452, 660], [492, 668], home.nurse]),
-        track('volunteer', 1.6, 5.6, [[394, 646], [448, 660], home.volunteer]),
-        track('headman', 1.1, 5, [[880, 708], [760, 694], [684, 689]]),
-      ],
-    },
-    {
-      key: 'tips', group: 'tips', step: 0, focus: [1080, 598, .91], pins: ['tip', 'hub'], color: 'amber',
-      title: 'เบาะแสชี้ไปบ้านหลังเดียวกัน', note: 'ผู้แจ้งส่งข้อมูลคนละช่องทาง เจ้าหน้าที่เฉพาะพื้นที่จึงเห็นเบาะแส',
-      cast: [
-        at('relative', 820, 704, 'amber', 'ส่งเบาะแส', 'ผู้แจ้งเบาะแส'),
-        at('resident', 1198, 739, 'amber', 'ส่งเบาะแส', 'ประชาชน'),
-        at('headman', 1330, 710, 'amber', 'ส่งเบาะแส', 'ผู้ใหญ่บ้าน'),
+        at('relative', ...home.family, undefined, undefined, 'ญาติ'), local.patient,
+        track('police', .4, 2.5, [[340, 762], [380, 762], [412, 762]], 'teal', 'เข้าช่วยดูแล', 'ตำรวจ'),
+        track('volunteer', .5, 2.5, [[435, 764], [480, 764]], 'teal', 'ดูแลร่วมกัน'),
+        track('nurse', .6, 2.8, [[310, 660], [450, 785], [548, 785], home.nurse], 'teal', 'ตรวจอาการ'),
+        track('headman', .5, 2.5, [headmanGate, [748, 768]], 'teal', 'ลงผลปกติ'),
       ],
       wires: [
-        wire(1.1, 7.8, 'amber', [[820, 704], [960, 722], [1095, 728], [1110, 704]]),
-        wire(2.2, 8.2, 'amber', [[1198, 739], [1155, 732], [1135, 704]]),
-        wire(3.3, 8.6, 'amber', [[1330, 710], [1295, 756], [1165, 744], [1122, 716]]),
-        wire(4.4, 9.2, 'teal', [[1122, 695], [1068, 560], [925, 445], [750, 355]]),
+        wire(2.9, 9.8, 'teal', [[612, 742], [665, 520], [705, 355]], 'บันทึกผล · สถานะปกติ', 0.74),
       ],
     },
     {
-      key: 'investigate', group: 'tips', step: 1, focus: [1053, 680, 1.11], pins: ['tip'], color: 'amber',
-      title: 'ตรวจสอบก่อนดำเนินการ', note: 'เมื่อตรวจสอบข้อเท็จจริงแล้ว เจ้าหน้าที่จึงจับกุม',
+      key: 'tips', group: 'tips', step: 0, focus: [985, 540, .92],
+      pins: ['tip', 'hub'], color: 'amber', hubTag: 'รวบรวมเบาะแสเฉพาะพื้นที่',
+      title: 'เบาะแสชี้ไปบ้านหลังเดียวกัน',
+      note: 'ผู้แจ้งส่งข้อมูลคนละช่องทาง เจ้าหน้าที่เฉพาะพื้นที่จึงเห็นเบาะแส',
       cast: [
-        track('police', 1.2, 5.8, [[818, 711], [945, 728], [1037, 741], [1092, 744]], undefined, undefined, 'ตำรวจ'),
-        track('police', 1.6, 6.1, [[777, 708], [910, 720], [1009, 737], [1046, 743]], undefined, undefined, 'ตำรวจ'),
-        at('resident', 1140, 744, undefined, undefined, 'เป้าหมาย'),
+        at('relative', 960, 768, 'amber', 'ส่งเบาะแส', 'ผู้แจ้งเบาะแส'),
+        at('resident', 1205, 768, 'amber', 'ส่งเบาะแส', 'ประชาชน'),
+        at('headman', ...headmanGate, 'amber', 'ส่งเบาะแส'),
+      ],
+      wires: [
+        wire(1.1, 7.8, 'amber', [[960, 754], [1050, 744], [1130, 748]]),
+        wire(2.2, 8.2, 'amber', [[1205, 754], [1170, 748], [1150, 748]]),
+        wire(3.3, 8.6, 'amber', [[882, 750], [1005, 725], [1125, 742]]),
+        wire(4.4, 9.2, 'teal', [[1140, 738], [1075, 495], [840, 425], [705, 355]], 'เข้าสู่ธานีพิทักษ์'),
       ],
     },
     {
-      key: 'track', group: 'tips', step: 2, focus: [1043, 695, .94], pins: ['tip'], color: 'teal',
-      title: 'ผู้แจ้งเปิดดูสถานะได้', note: 'รับเรื่อง → ตรวจสอบ → ดำเนินการแล้ว',
-      cast: [at('relative', 820, 704, 'teal', 'ดูสถานะ', 'ผู้แจ้งเบาะแส'), at('police', 1092, 744)],
+      key: 'investigate', group: 'tips', step: 1, focus: [1065, 675, 1.08],
+      pins: ['tip'], color: 'amber',
+      title: 'ตรวจสอบก่อนดำเนินการ',
+      note: 'เมื่อตรวจสอบข้อเท็จจริงแล้ว เจ้าหน้าที่จึงจับกุม',
+      cast: [
+        track('police', 1.2, 5.8, [[910, 768], [1015, 768], [1095, 768]], undefined, undefined, 'ตำรวจ'),
+        track('police', 1.6, 6.1, [[850, 768], [955, 768], [1035, 768]], undefined, undefined, 'ตำรวจ'),
+        at('resident', 1170, 768, undefined, undefined, 'เป้าหมาย'),
+      ],
     },
     {
-      key: 'legacy', group: 'sos', step: 0, focus: wide, pins: ['incident', 'police'], color: 'amber',
-      title: 'เมื่อโทรแจ้งตามขั้นตอนเดิม', note: 'ศูนย์สอบถามข้อมูลและวิทยุประสานสายตรวจก่อนออกไปที่เกิดเหตุ',
+      key: 'track', group: 'tips', step: 2, focus: [1045, 680, .96],
+      pins: ['tip'], color: 'teal',
+      title: 'ผู้แจ้งเปิดดูสถานะได้',
+      note: 'รับเรื่อง → ตรวจสอบ → ดำเนินการแล้ว',
+      cast: [at('relative', 960, 768, 'teal', 'ดูสถานะ', 'ผู้แจ้งเบาะแส'), at('police', 1110, 768)],
+    },
+    {
+      key: 'legacy', group: 'sos', step: 0, focus: wide,
+      pins: ['incident', 'police', 'center191'], color: 'amber',
+      title: 'เมื่อโทรแจ้งตามขั้นตอนเดิม',
+      note: 'ศูนย์ 191 สอบถามข้อมูลแล้ววิทยุประสาน สภ. และสายตรวจก่อนออกเหตุ',
       cast: [
-        at('relative', 966, 747, 'amber', 'โทรแจ้งเหตุ', 'ผู้แจ้งเหตุ'),
-        at('police', 230, 440, 'amber', 'วิทยุประสาน', 'ตำรวจ'),
+        at('relative', ...callerSpot, 'amber', 'โทรแจ้ง 191', 'ผู้แจ้งเหตุ'),
+        at('police', ...center191Door, 'amber', 'รับโทรศัพท์', 'ศูนย์ 191'),
+        at('police', ...policeDoor, 'amber', 'วิทยุประสาน', 'ตำรวจ สภ.'),
         local.responder,
       ],
       wires: [
-        wire(1, 6.4, 'amber', [[930, 729], [428, 673], [483, 446], [230, 440]]),
-        wire(5.4, 9.8, 'amber', [[230, 440], [450, 446], [414, 640]]),
+        wire(1.0, 6.4, 'amber', [callerSpot, [765, 480], center191Door]),
+        wire(3.6, 8.2, 'amber', [center191Door, [365, 265], policeDoor]),
+        wire(5.6, 9.8, 'amber', [policeDoor, [340, 515], patrolOrigin1]),
       ],
     },
     {
-      key: 'sos', group: 'sos', step: 1, focus: [782, 628, .98], pins: ['incident', 'police'], color: 'blue',
-      title: 'ส่งพิกัดถึงสายตรวจพร้อมกัน', note: 'สายตรวจที่เข้าเวรในพื้นที่ได้รับแจ้งบนมือถือและกดรับเหตุได้',
+      key: 'sos', group: 'sos', step: 1, focus: wide,
+      pins: ['incident', 'shield', 'police', 'center191'], color: 'blue',
+      shieldTag: 'รับแจ้งเหตุ · ตำรวจเท่านั้น',
+      title: 'ส่งตรง Police Shield · ตำรวจเท่านั้น',
+      note: 'แจ้งเหตุตรงเข้า Police Shield และแจ้งสายตรวจ สภ. ศูนย์ 191 พร้อมกัน (ไม่เกี่ยวกับภาคี)',
       cast: [
-        at('relative', 966, 747, 'blue', 'ส่งพิกัด SOS', 'ผู้แจ้งเหตุ'),
-        at('police', ...patrolOrigin, 'blue', 'รับแจ้งเหตุ', 'สายตรวจ'),
-        at('police', 683, 706, 'blue', 'รับแจ้งเหตุ', 'สายตรวจ'),
-        at('police', 230, 440, 'blue', 'ศูนย์สั่งการ', 'ตำรวจ'),
+        at('relative', ...callerSpot, 'blue', 'ส่ง SOS', 'ผู้แจ้งเหตุ'),
+        at('police', ...patrolOrigin1, 'blue', 'รับแจ้งเหตุ', 'สายตรวจ'),
+        at('police', ...patrolOrigin2, 'blue', 'รับแจ้งเหตุ', 'สายตรวจ'),
+        at('police', ...policeDoor, 'blue', 'รับแจ้งเหตุ', 'ตำรวจ สภ.'),
+        at('police', ...center191Door, 'blue', 'รับแจ้งเหตุ', 'ศูนย์ 191'),
       ],
       wires: [
-        wire(1.4, 8.8, 'blue', [[930, 729], [695, 704], [444, 664], patrolOrigin]),
-        wire(1.4, 8.8, 'blue', [[930, 729], [823, 716], [683, 706]]),
-        wire(1.4, 8.8, 'blue', [[930, 729], [475, 665], [483, 446], [230, 440]]),
+        wire(1.0, 8.6, 'blue', [[1252, 745], [1085, 505], [925, 355]], 'เข้า Police Shield', 0.56),
+        wire(2.8, 9.4, 'blue', [[925, 285], [685, 190], center191Door], 'แจ้งตำรวจเท่านั้น', 0.52),
+        wire(3.0, 9.4, 'blue', [[925, 305], [585, 285], policeDoor]),
+        wire(3.2, 9.4, 'blue', [[925, 345], [585, 540], patrolOrigin1]),
+        wire(3.4, 9.4, 'blue', [[925, 355], [830, 590], patrolOrigin2]),
       ],
     },
     {
-      key: 'dispatch', group: 'sos', step: 2, focus: [770, 665, .95], pins: ['incident'], color: 'blue', inset: 'dispatch',
-      title: 'ศูนย์เห็นเหตุและสายตรวจ', note: 'จุดสีส้มคือพิกัดเหตุ จุดสีน้ำเงินคือสายตรวจที่กำลังเดินทาง',
+      key: 'dispatch', group: 'sos', step: 2, focus: [790, 640, .96],
+      pins: ['incident', 'shield', 'center191'], color: 'blue', inset: 'dispatch',
+      shieldTag: 'ติดตามสายตรวจเรียลไทม์',
+      title: 'ศูนย์เห็นเหตุและสายตรวจ',
+      note: 'จุดสีส้มคือพิกัดเหตุ จุดสีน้ำเงินคือสายตรวจทุกคนที่กำลังเข้าพื้นที่',
       cast: [
         local.caller,
-        track('police', 1.2, 8.9, patrolRoute, undefined, undefined, 'สายตรวจ'),
-        track('police', 1.5, 7.5, [[683, 706], [764, 718], [908, 732]], undefined, undefined, 'สายตรวจ'),
+        track('police', 1.2, 8.9, patrolRoute1, undefined, undefined, 'สายตรวจ'),
+        track('police', 1.5, 7.6, patrolRoute2, undefined, undefined, 'สายตรวจ'),
       ],
       wires: [
-        wire(1.2, 10.9, 'blue', patrolRoute),
-        wire(1.5, 10.5, 'blue', [[683, 706], [764, 718], [908, 732]]),
+        wire(1.2, 10.9, 'blue', patrolRoute1),
+        wire(1.5, 10.5, 'blue', patrolRoute2),
       ],
     },
     {
-      key: 'school', group: 'school', step: 0, focus: [1145, 455, .90], pins: ['school', 'building', 'hub'], color: 'blue', inset: 'school-report',
-      title: 'ครูและนักเรียนแจ้งเหตุได้', note: 'แจ้งจากมือถือหรือสแกนคิวอาร์โค้ด แล้วระบุอาคารที่เกิดเหตุ',
-      cast: [at('teacher', 1288, 557, 'blue', 'แจ้งเหตุ'), local.student, at('student', 1425, 600)],
+      key: 'school', group: 'school', step: 0, side: 'bottom-right', focus: wide,
+      pins: ['school', 'building', 'shield', 'police', 'center191'], color: 'blue', inset: 'school-report',
+      shieldTag: 'School Shield → ตำรวจเท่านั้น',
+      title: 'School Shield → Police Shield',
+      note: 'ครูหรือนักเรียนแจ้งเหตุจาก School Shield เข้าระบบ Police Shield แจ้งเฉพาะฝ่ายตำรวจ',
+      cast: [
+        at('teacher', 1270, 295, 'blue', 'แจ้ง School Shield'),
+        local.student,
+        at('student', 1398, 322),
+        at('police', ...policeDoor, 'blue', 'รับแจ้งเหตุ', 'ตำรวจ สภ.'),
+        at('police', ...center191Door, 'blue', 'รับแจ้งเหตุ', 'ศูนย์ 191'),
+        at('police', ...patrolOrigin1, 'blue', 'รับแจ้งเหตุ', 'สายตรวจ'),
+      ],
       wires: [
-        wire(1.6, 8.7, 'blue', [[1288, 557], [1295, 488], [1378, 413]]),
-        wire(3.4, 8.7, 'blue', [[1378, 413], [1060, 385], [750, 355]]),
+        wire(1.0, 8.6, 'blue', [[1270, 285], [1460, 295]]),
+        wire(2.0, 9.0, 'blue', [[1460, 295], [1185, 295], [985, 295]], 'เข้า Police Shield', 0.48),
+        wire(3.4, 9.5, 'blue', [[925, 285], [685, 190], center191Door], 'แจ้งตำรวจเท่านั้น', 0.52),
+        wire(3.6, 9.5, 'blue', [[925, 305], [585, 285], policeDoor]),
+        wire(3.8, 9.5, 'blue', [[925, 345], [585, 540], patrolOrigin1]),
       ],
     },
     {
-      key: 'school-map', group: 'school', step: 1, focus: [1350, 419, 1.22], pins: ['building'], color: 'red', inset: 'school',
-      title: 'ตำรวจรู้ตึกและชั้น', note: 'แผนผังแสดงตำแหน่ง ตึก B ชั้น 2 ให้ทีมที่เข้าช่วย',
+      key: 'school-map', group: 'school', step: 1, focus: [1375, 290, 1.15],
+      pins: ['building'], color: 'red', inset: 'school',
+      title: 'ตำรวจรู้ตึกและชั้น',
+      note: 'แผนผังแสดงตำแหน่ง ตึก B ชั้น 2 ให้ตำรวจและสายตรวจที่เข้าช่วย',
       cast: [local.teacher, local.student],
     },
     {
-      key: 'school-alert', group: 'school', step: 2, focus: [1303, 508, 1.01], pins: ['school', 'building'], color: 'amber',
-      title: 'ประกาศพร้อมเตือนมือถือ', note: 'โรงเรียนใช้เสียงตามสายและส่งจุดเกิดเหตุให้ครูกับนักเรียน',
+      key: 'school-alert', group: 'school', step: 2, focus: [1365, 315, 1.04],
+      pins: ['school', 'building'], color: 'amber',
+      title: 'ประกาศพร้อมเตือนมือถือ',
+      note: 'โรงเรียนใช้เสียงตามสายและส่งจุดเกิดเหตุให้ครูกับนักเรียน',
       cast: [
-        at('teacher', 1288, 557, 'amber', 'รับแจ้งเตือน'),
-        at('student', 1340, 587, 'amber', 'รับแจ้งเตือน'),
-        at('student', 1425, 600, 'amber', 'รับแจ้งเตือน'),
+        at('teacher', 1270, 295, 'amber', 'รับแจ้งเตือน'),
+        at('student', 1335, 312, 'amber', 'รับแจ้งเตือน'),
+        at('student', 1398, 322, 'amber', 'รับแจ้งเตือน'),
       ],
       wires: [
-        wire(1.4, 8.3, 'amber', [[1378, 413], [1313, 492], [1288, 557]]),
-        wire(2.0, 8.7, 'amber', [[1378, 413], [1362, 505], [1340, 587]]),
-        wire(2.6, 9.0, 'amber', [[1378, 413], [1405, 510], [1425, 600]]),
+        wire(1.4, 8.3, 'amber', [[1460, 295], [1365, 295], [1270, 295]]),
+        wire(2.0, 8.7, 'amber', [[1460, 295], [1400, 304], [1335, 312]]),
+        wire(2.6, 9.0, 'amber', [[1460, 295], [1430, 310], [1398, 322]]),
       ],
     },
     {
-      key: 'evacuate', group: 'school', step: 3, focus: [1354, 622, 1.12], pins: ['school'], color: 'teal',
-      title: 'ครูพานักเรียนออกทางลานหน้า', note: 'หลีกเลี่ยงอาคารที่เกิดเหตุ ตามแนวทาง หนี · ซ่อน · สู้',
+      key: 'evacuate', group: 'school', step: 3, focus: [1365, 375, 1.12],
+      pins: ['school'], color: 'teal',
+      title: 'ครูพานักเรียนออกทางลานหน้า',
+      note: 'หลีกเลี่ยงอาคารที่เกิดเหตุ ตามแนวทาง หนี · ซ่อน · สู้',
       cast: [
-        track('teacher', .8, 8, [[1288, 557], [1293, 626], [1323, 704], schoolGate]),
-        track('student', 1.3, 9, [[1340, 587], [1336, 639], [1344, 705], [1389, 750]]),
-        track('student', 1.7, 9.6, [[1425, 600], [1416, 658], [1412, 704], [1411, 746]]),
+        track('teacher', .8, 8, [[1270, 295], [1310, 390], schoolGate]),
+        track('student', 1.3, 9, [[1335, 312], [1370, 405], [1410, 488]]),
+        track('student', 1.7, 9.6, [[1398, 322], [1425, 415], [1445, 492]]),
       ],
-      wires: [wire(.8, 11, 'teal', [[1288, 557], [1293, 626], [1323, 704], schoolGate])],
+      wires: [wire(.8, 11, 'teal', [[1270, 295], [1310, 390], schoolGate])],
     },
     {
-      key: 'medical', group: 'medical', step: 0, focus: [535, 540, .94], pins: ['home', 'hub', 'police'], color: 'red',
-      title: 'ญาติขอความช่วยเหลือ', note: 'กด Police Shield ส่งพิกัดเมื่อผู้ป่วยมีอาการที่อาจเป็นอันตราย',
+      key: 'medical', group: 'medical', step: 0, focus: wide,
+      pins: ['home', 'hub', 'shield', 'police', 'center191', 'health', 'headmanOffice'],
+      color: 'red', hubTag: 'ให้ข้อมูลบุคคลเท่านั้น', shieldTag: 'ดึงข้อมูล + กระจายแจ้ง',
+      title: 'Police Shield ดึงข้อมูลจากธานีพิทักษ์',
+      note: 'แจ้งเหตุผ่าน Police Shield → ดึงข้อมูลบุคคลจากธานีพิทักษ์ → แจ้งสายตรวจ สภ. 191 และภาคี',
       cast: [
-        at('relative', ...home.family, 'red', 'กด SOS'), local.patient,
-        at('police', 414, 640, 'blue', 'รับแจ้งเหตุ', 'สายตรวจ'),
-        at('police', 230, 440, 'blue', 'รับแจ้งเหตุ', 'ตำรวจ'),
+        at('relative', ...home.family, 'red', 'กด Police Shield', 'ผู้ดูแล (ญาติ)'),
+        local.patient,
+        at('police', ...patrolOrigin1, 'blue', 'รับแจ้งเหตุ', 'สายตรวจ'),
+        at('police', ...patrolOrigin2, 'blue', 'รับแจ้งเหตุ', 'สายตรวจ'),
+        at('police', ...policeDoor, 'blue', 'รับแจ้งเหตุ', 'ตำรวจ สภ.'),
+        at('police', ...center191Door, 'blue', 'รับแจ้งเหตุ', 'ศูนย์ 191'),
+        at('nurse', ...healthDoor, 'teal', 'รับแจ้งเหตุ'),
+        at('headman', ...headmanGate, 'teal', 'รับแจ้งเหตุ'),
       ],
       wires: [
-        wire(2.2, 10.2, 'red', [[596, 682], [464, 662], [414, 640]]),
-        wire(2.6, 10.2, 'red', [[596, 682], [475, 660], [490, 450], [230, 440]]),
-        wire(3.4, 10.2, 'teal', [[750, 355], [536, 476], [460, 580], [414, 640]]),
+        wire(.8, 9.8, 'red', [[612, 742], [795, 535], [925, 355]], 'กดแจ้งเหตุ', 0.72),
+        wire(2.2, 10.2, 'teal', [[765, 295], [865, 295]], 'ดึงข้อมูลบุคคล', 0.5),
+        wire(3.6, 10.6, 'blue', [[925, 285], [685, 190], center191Door]),
+        wire(3.8, 10.6, 'blue', [[925, 305], [585, 285], policeDoor]),
+        wire(4.0, 10.6, 'blue', [[925, 345], [585, 540], patrolOrigin1]),
+        wire(4.2, 10.6, 'blue', [[925, 355], [830, 590], patrolOrigin2]),
+        wire(4.4, 10.6, 'teal', [[925, 330], [565, 455], healthDoor]),
+        wire(4.6, 10.6, 'teal', [[925, 355], [912, 560], headmanGate]),
       ],
     },
     {
-      key: 'medical-alert', group: 'medical', step: 1, focus: [610, 622, 1.02], pins: ['home'], color: 'teal',
-      title: 'ทีมพื้นที่มาช่วยดูแล', note: 'ผู้รับผิดชอบเห็นพิกัดและข้อมูลที่จำเป็นก่อนเข้าช่วย',
+      key: 'medical-alert', group: 'medical', step: 1, focus: [615, 650, 1.02],
+      pins: ['home'], color: 'teal',
+      title: 'ตำรวจและภาคีเข้าช่วยดูแล',
+      note: 'ทุกฝ่ายเห็นพิกัดและข้อมูลบุคคลที่เกี่ยวข้องก่อนเข้ามาช่วยถึงบ้าน',
       cast: [
         local.family, local.patient,
-        track('police', 1.1, 6.7, [[394, 636], [456, 660], [496, 672]], 'blue', 'เข้าช่วยเหลือ', 'สายตรวจ'),
-        track('nurse', 1.7, 7.3, [[446, 658], [496, 673], home.nurse]),
-        track('headman', 2.1, 7.7, [[880, 708], [760, 694], [684, 689]]),
+        track('police', 1.0, 6.4, [[340, 762], [415, 762], home.policeVisit], 'blue', 'เข้าช่วยเหลือ', 'สายตรวจ'),
+        track('nurse', 1.6, 7.0, [[340, 690], [455, 762], home.nurse], 'teal', 'เข้าช่วยเหลือ'),
+        track('headman', 2.0, 7.4, [headmanGate, [742, 768]], 'teal', 'เข้าช่วยเหลือ'),
       ],
       wires: [
-        wire(1.1, 9.5, 'teal', [[394, 636], [456, 660], [518, 672], [546, 675]]),
-        wire(2.1, 9.5, 'teal', [[880, 708], [760, 694], [684, 689]]),
+        wire(1.0, 9.5, 'teal', [[340, 762], [455, 762], [548, 766]]),
+        wire(2.0, 9.5, 'teal', [headmanGate, [742, 768]]),
       ],
     },
     {
-      key: 'closing', side: 'right', focus: wide, pins: ['police', 'health', 'hub', 'school', 'headmanOffice'], color: 'teal',
-      title: 'ชุมชนเป็นสุข ประชาชนพอใจ', note: 'คนในชุมชนและเจ้าหน้าที่ช่วยกันบนข้อมูลชุดเดียวกัน',
-      cast: [local.police, local.health, local.family, local.patient, local.headman, local.teacher],
+      key: 'closing', side: 'right', focus: wide,
+      pins: ['police', 'center191', 'health', 'hub', 'shield', 'school', 'headmanOffice'],
+      color: 'teal',
+      title: 'ชุมชนเป็นสุข ประชาชนพอใจ',
+      note: 'ธานีพิทักษ์และ Police Shield เชื่อมการทำงานของตำรวจ ภาคีเครือข่าย และชุมชน',
+      cast: [local.police, local.center191, local.health, local.family, local.patient, local.headman, local.teacher],
+      wires: [
+        wire(.8, 12.0, 'teal', [[765, 295], [865, 295]], 'เชื่อมข้อมูลร่วมกัน'),
+      ],
     },
   ];
 
@@ -289,7 +396,7 @@
     beat.pace = ((next?.visualT ?? next?.t ?? 206) - (cue.visualT ?? cue.t)) / ((next?.t ?? duration) - cue.t);
   });
 
-  const layout = h('<div class="city-view"><span class="city-heading">เมืองจำลอง · ข้อมูลสมมติ</span><div class="city-frame"><div class="city-map"><img class="city-art" src="assets/city/map.webp" alt="ผังเมืองจำลองจากมุมสูง"><canvas class="city-routes" aria-hidden="true"></canvas><div class="city-markers"></div><div class="city-cast"></div></div><div class="city-camera"></div></div><aside class="city-info"><div class="city-group"></div><h3></h3><p></p><ol class="city-steps"></ol><div class="city-inset"></div></aside></div>');
+  const layout = h('<div class="city-view"><span class="city-heading">เมืองจำลอง · ข้อมูลสมมติ</span><div class="city-frame"><div class="city-map"><img class="city-art" src="assets/city/map.webp?v=2" alt="ผังเมืองจำลองจากมุมสูง"><canvas class="city-routes" aria-hidden="true"></canvas><div class="city-markers"></div><div class="city-cast"></div></div><div class="city-camera"></div></div><aside class="city-info"><div class="city-group"></div><h3></h3><p></p><ol class="city-steps"></ol><div class="city-inset"></div></aside></div>');
   const find = selector => layout.querySelector(selector);
   const map = find('.city-map');
   const routes = find('.city-routes');
@@ -307,24 +414,28 @@
     el.style.left = x + 'px';
     el.style.top = y + 'px';
   }
-  Object.values(sites).forEach(site => {
+
+  Object.entries(sites).forEach(([key, site]) => {
     const node = document.createElement('div');
     if (site.logo) {
-      node.className = 'city-hub-node';
-      node.innerHTML = '<div class="city-hub-orb"><img src="assets/thani-logo.png" alt=""></div><span class="city-hub-label"></span>';
+      node.className = 'city-hub-node ' + (site.hubStyle === 'shield' ? 'city-hub-shield' : 'city-hub-thani');
+      node.innerHTML = '<span class="city-hub-tag" hidden></span><div class="city-hub-orb"><img src="' + site.logo + '" alt=""></div><span class="city-hub-label"></span>';
       node.querySelector('.city-hub-label').textContent = site.name;
+      site.tagEl = node.querySelector('.city-hub-tag');
     } else {
       node.className = 'city-location';
       const text = document.createElement('span');
       text.textContent = site.name;
       node.append(text);
     }
+    node.dataset.site = key;
     node.hidden = true;
     setPosition(node, ...site.at);
     markers.append(node);
     site.element = node;
   });
-  const castSlots = Array.from({length: Math.max(...timeline.map(beat => beat.cast.length))}, () => {
+
+  const castSlots = Array.from({ length: Math.max(...timeline.map(beat => beat.cast.length)) }, () => {
     const person = document.createElement('div');
     person.className = 'city-person';
     const image = document.createElement('img');
@@ -335,11 +446,12 @@
     notice.className = 'city-person-notice';
     person.append(image, role, notice);
     cast.append(person);
-    return {person, image, role, notice};
+    return { person, image, role, notice };
   });
+
   const schoolReport = document.createElement('div');
   schoolReport.className = 'city-school-report';
-  schoolReport.innerHTML = '<span>แจ้งจากมือถือ</span><span>สแกน QR Code</span>';
+  schoolReport.innerHTML = '<span>School Shield</span><span>สแกน QR Code</span>';
   const schoolPlan = document.createElement('div');
   schoolPlan.className = 'city-school-plan';
   schoolPlan.innerHTML = '<div>อาคาร A</div><div class="city-school-target">อาคาร B<span>ชั้น 2</span></div><div class="city-school-yard">ลานหน้าโรงเรียน</div>';
@@ -371,9 +483,19 @@
       item.textContent = title;
       return item;
     }));
-    const views = {school: schoolPlan, dispatch: dispatchWrap, 'school-report': schoolReport};
+    const views = { school: schoolPlan, dispatch: dispatchWrap, 'school-report': schoolReport };
     inset.replaceChildren(...(beat.inset ? [views[beat.inset]] : []));
-    Object.entries(sites).forEach(([key, site]) => { site.element.hidden = !beat.pins.includes(key); });
+    Object.entries(sites).forEach(([key, site]) => {
+      site.element.hidden = !beat.pins.includes(key);
+      if (site.tagEl) {
+        const tagText = key === 'hub' ? beat.hubTag : key === 'shield' ? beat.shieldTag : '';
+        site.tagEl.hidden = !tagText;
+        if (tagText) {
+          site.tagEl.textContent = tagText;
+          site.tagEl.style.setProperty('--hub-tag-color', colors[beat.color]);
+        }
+      }
+    });
     beat.cast.forEach((actor, i) => {
       const slot = castSlots[i];
       const path = 'assets/city/' + actor.role + '.webp';
@@ -495,6 +617,33 @@
     }
   }
 
+  function drawWireLabel(text, x, y, s, pal, labelAlpha) {
+    context.save();
+    context.globalAlpha = labelAlpha;
+    context.font = '600 ' + (13.5 * s).toFixed(1) + 'px Prompt, sans-serif';
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    const padX = 9 * s;
+    const w = context.measureText(text).width + padX * 2;
+    const h = 23 * s;
+    const rx = x - w / 2, ry = y - h / 2, r = h / 2;
+    context.beginPath();
+    context.moveTo(rx + r, ry);
+    context.arcTo(rx + w, ry, rx + w, ry + h, r);
+    context.arcTo(rx + w, ry + h, rx, ry + h, r);
+    context.arcTo(rx, ry + h, rx, ry, r);
+    context.arcTo(rx, ry, rx + w, ry, r);
+    context.closePath();
+    context.fillStyle = 'rgba(10, 24, 38, 0.94)';
+    context.fill();
+    context.lineWidth = 1.5 * s;
+    context.strokeStyle = pal.main;
+    context.stroke();
+    context.fillStyle = pal.hi;
+    context.fillText(text, x, y + 0.5 * s);
+    context.restore();
+  }
+
   function drawConnection(link, elapsed, zoom) {
     const progress = clamp((elapsed - link.from) / (link.to - link.from));
     if (progress <= 0 || progress >= 1) return;
@@ -518,7 +667,6 @@
     context.lineJoin = 'round';
 
     if (shaftEnd > 0.5 * s) {
-      // 1. Soft dark ground shadow halo
       traceCurveRange(curve.pts, shaftEnd);
       context.save();
       context.globalAlpha = alpha * 0.72;
@@ -530,27 +678,23 @@
       context.stroke();
       context.restore();
 
-      // 2. Crisp dark navy outer casing
       traceCurveRange(curve.pts, shaftEnd);
       context.globalAlpha = alpha;
       context.strokeStyle = '#0a1b2c';
       context.lineWidth = 10 * s;
       context.stroke();
 
-      // 3. Vibrant colored inner shaft
       traceCurveRange(curve.pts, shaftEnd);
       context.strokeStyle = pal.main;
       context.lineWidth = 5.4 * s;
       context.stroke();
 
-      // 4. Bright center sheen
       traceCurveRange(curve.pts, shaftEnd);
       context.globalAlpha = alpha * 0.6;
       context.strokeStyle = pal.hi;
       context.lineWidth = 1.6 * s;
       context.stroke();
 
-      // 5. Animated flowing directional chevrons
       const step = 34 * s;
       const flow = (elapsed * 64 * s) % step;
       context.strokeStyle = pal.hi;
@@ -572,7 +716,6 @@
       }
     }
 
-    // 6. Origin anchor dot
     const orig = curve.pts[0];
     context.globalAlpha = alpha;
     context.beginPath();
@@ -584,7 +727,6 @@
     context.fillStyle = pal.main;
     context.fill();
 
-    // 7. Stylized vector arrowhead at leading tip
     if (tipDist >= 6 * s) {
       const tip = sampleCurveAtDist(curve, tipDist);
       context.save();
@@ -615,7 +757,6 @@
       context.restore();
     }
 
-    // 8. Destination arrival pulse ring
     if (reveal >= 0.90) {
       const endPt = curve.pts[curve.pts.length - 1];
       const cycle = (elapsed * 1.15) % 1;
@@ -632,6 +773,12 @@
       context.lineWidth = 2.2 * s;
       context.stroke();
       context.restore();
+    }
+
+    if (link.label && reveal >= 0.55) {
+      const mid = sampleCurveAtDist(curve, curve.totalLength * (link.labelT ?? 0.5));
+      const labelAlpha = clamp((reveal - 0.55) / 0.25) * alpha;
+      drawWireLabel(link.label, mid.x, mid.y - 16 * s, s, pal, labelAlpha);
     }
 
     context.restore();

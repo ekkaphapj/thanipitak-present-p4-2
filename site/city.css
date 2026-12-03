@@ -89,10 +89,14 @@ body.in-city #hud .brand { opacity: 0 !important; }
   0%, 100% { box-shadow: 0 8px 26px rgba(0, 0, 0, 0.52), 0 0 24px rgba(242, 199, 110, 0.42); }
   50% { box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55), 0 0 38px rgba(104, 241, 208, 0.58); }
 }
+@keyframes city-hub-glow-blue {
+  0%, 100% { box-shadow: 0 8px 26px rgba(0, 0, 0, 0.52), 0 0 24px rgba(63, 164, 255, 0.45); }
+  50% { box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55), 0 0 40px rgba(122, 199, 255, 0.70); }
+}
 .city-hub-orb {
   position: relative;
-  width: 112px;
-  height: 112px;
+  width: 108px;
+  height: 108px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(22, 48, 70, 0.94), rgba(10, 22, 36, 0.96));
   border: 2.5px solid #f2c76e;
@@ -105,16 +109,24 @@ body.in-city #hud .brand { opacity: 0 !important; }
 .city-hub-orb::before {
   content: "";
   position: absolute;
-  inset: -11px;
+  inset: -10px;
   border-radius: 50%;
   border: 2px dashed rgba(104, 241, 208, 0.72);
   animation: city-hub-spin 26s linear infinite;
 }
 .city-hub-orb img {
-  width: 76px;
-  height: 82px;
+  width: 74px;
+  height: 80px;
   object-fit: contain;
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+}
+.city-hub-shield .city-hub-orb {
+  border-color: #3fa4ff;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.52), 0 0 28px rgba(63, 164, 255, 0.50);
+  animation-name: city-hub-glow-blue;
+}
+.city-hub-shield .city-hub-orb::before {
+  border-color: rgba(122, 199, 255, 0.80);
 }
 .city-hub-label {
   position: absolute;
@@ -126,10 +138,30 @@ body.in-city #hud .brand { opacity: 0 !important; }
   border-radius: 999px;
   background: #0f2436f5;
   color: #fff5d6;
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 700;
   white-space: nowrap;
   box-shadow: 0 4px 12px #0d151a70;
+}
+.city-hub-shield .city-hub-label {
+  border-color: #3fa4ff;
+  background: #0d2238f5;
+  color: #e3f3ff;
+}
+.city-hub-tag {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 14px);
+  transform: translateX(-50%);
+  padding: 3px 12px;
+  border: 1.5px solid var(--hub-tag-color, #68f1d0);
+  border-radius: 999px;
+  background: rgba(11, 26, 40, 0.95);
+  color: var(--hub-tag-color, #68f1d0);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
 }
 .city-cast { isolation: isolate; z-index: 2; }
 .city-person {
@@ -197,7 +229,7 @@ body.in-city #hud .brand { opacity: 0 !important; }
 .city-camera {
   position: absolute;
   left: 55px;
-  bottom: 164px;
+  bottom: 186px;
   z-index: 4;
   font-size: 18px;
 }
@@ -218,6 +250,8 @@ body.in-city #hud .brand { opacity: 0 !important; }
   pointer-events: none;
 }
 .city-info[data-side="left"] { left: 56px; right: auto; }
+.city-info[data-side="bottom-right"] { right: 56px; top: auto; bottom: 186px; }
+.city-info[data-side="bottom-left"] { left: 56px; right: auto; top: auto; bottom: 230px; }
 .city-steps:empty { display: none; }
 .city-school-report {
   display: flex;
@@ -319,7 +353,7 @@ body.in-city #hud .brand { opacity: 0 !important; }
   overflow: hidden;
   border: 1px solid #80a6ae;
   border-radius: 9px;
-  background: linear-gradient(#112f393b,#112f393b), url("assets/city/map.webp") center / 100% 100%;
+  background: linear-gradient(#112f393b,#112f393b), url("assets/city/map.webp?v=2") center / 100% 100%;
 }
 .city-dispatch-map span {
   position: absolute;

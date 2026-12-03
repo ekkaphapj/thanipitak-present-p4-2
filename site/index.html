@@ -37,19 +37,30 @@ html,body{background:#000;height:100%;overflow:hidden;font-family:Prompt,'Noto S
 #hud .brand span{opacity:.62;font-weight:500;font-size:24px;margin-left:6px}
 #progwrap{position:absolute;left:0;bottom:0;width:100%;height:5px;background:rgba(255,255,255,.07)}
 #prog{height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--gold))}
-#clock{position:absolute;right:20px;bottom:14px;font-size:18px;opacity:.5}
+#clock{display:none}
 body.render #clock{display:none}
 .note{position:absolute;font-size:25px;color:#8d97ae;line-height:1.45}
 .dim{color:var(--mu)}
 .gold{color:var(--gold)}.red{color:var(--red)}.teal{color:var(--teal)}.blue{color:var(--blue)}.orange{color:var(--orange)}.yellow{color:var(--yellow)}
 
-#ui{position:fixed;left:0;right:0;bottom:0;z-index:99;display:flex;flex-direction:column;gap:8px;padding:10px 16px 12px;background:linear-gradient(transparent,rgba(0,0,0,.88) 40%);font-family:Prompt,sans-serif;color:#fff}
+#ui{position:fixed;left:0;right:0;bottom:0;z-index:99;display:flex;flex-direction:column;gap:8px;padding:10px 16px 12px;background:linear-gradient(transparent,rgba(0,0,0,.90) 40%);font-family:Prompt,sans-serif;color:#fff}
 #sub{text-align:center;font-size:clamp(14px,2.1vw,26px);line-height:1.5;min-height:1.5em;text-shadow:0 2px 8px #000;padding:0 8vw}
+#sub.cc-off{display:none}
 #audio-status{text-align:center;font-size:14px;color:#f8daad}
 #audio-retry{margin-left:8px;padding:3px 10px;border:1px solid #edc483;border-radius:8px;color:#fff;background:#322719;font:inherit;cursor:pointer}
+#scrub-row{display:flex;align-items:center;gap:12px;padding:0 4px;user-select:none}
+#time-cur,#time-tot{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.88);min-width:44px;text-align:center}
+#scrub{position:relative;flex:1;height:20px;display:flex;align-items:center;cursor:pointer;touch-action:none}
+#scrub-track{position:relative;width:100%;height:6px;border-radius:999px;background:rgba(255,255,255,.22);transition:height .12s ease}
+#scrub:hover #scrub-track,#scrub.dragging #scrub-track{height:8px}
+#scrub-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;background:linear-gradient(90deg,var(--red),var(--gold));pointer-events:none}
+#scrub-thumb{position:absolute;left:0;top:50%;width:14px;height:14px;border-radius:50%;background:#f2c76e;border:2px solid #fff;box-shadow:0 0 8px rgba(0,0,0,.6);transform:translate(-50%,-50%) scale(.9);transition:transform .12s ease;pointer-events:none}
+#scrub:hover #scrub-thumb,#scrub.dragging #scrub-thumb{transform:translate(-50%,-50%) scale(1.15)}
+#scrub-tip{position:absolute;bottom:26px;left:0;transform:translateX(-50%);padding:4px 10px;border-radius:7px;background:rgba(10,18,30,.95);border:1px solid rgba(242,199,110,.55);color:#fff;font-size:12px;font-weight:500;white-space:nowrap;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.5)}
 #bar{display:flex;align-items:center;gap:10px}
-#bar button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:6px 16px;font:600 15px Prompt,sans-serif;cursor:pointer}
+#bar button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:6px 16px;font:600 15px Prompt,sans-serif;cursor:pointer;white-space:nowrap}
 #bar button:hover{background:rgba(242,199,110,.3)}
+#bar button[aria-pressed="false"]{opacity:.55}
 #dots{display:flex;gap:5px;flex:1;align-items:center}
 #dots i{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.22);cursor:pointer;position:relative}
 #dots i.on{background:#f2c76e}#dots i.done{background:rgba(242,199,110,.5)}
@@ -79,7 +90,7 @@ body.render #clock{display:none}
 <div id="start"><img src="assets/thani-logo.png" style="height:120px"><div style="font-size:34px;font-weight:700">ธานีพิทักษ์ · แอนิเมชันนำเสนอ</div>
 <button id="go">▶ เริ่มเล่นพร้อมเสียงบรรยาย</button><button id="goq" style="font-size:18px;padding:10px 28px;background:rgba(255,255,255,.14);color:#fff">เล่นแบบไม่มีเสียง</button>
 <small>เล่นอัตโนมัติ หรือกดเลื่อนทีละฉากได้ · คีย์ลัด: Space หยุด/เล่น · ← → เปลี่ยนฉาก<br>ตัวละครและข้อมูลส่วนบุคคลในภาพประกอบเป็นข้อมูลสมมติ</small></div>
-<div id="ui"><div id="audio-status" hidden><span id="audio-message" role="status"></span><button id="audio-retry" hidden>ลองโหลดอีกครั้ง</button></div><div id="sub"></div><div id="bar"><button id="prev">⏮ ก่อนหน้า</button><button id="pp">⏸ หยุด</button><button id="next">ถัดไป ⏭</button><div id="dots"></div><button id="mute">🔊 เสียง</button><button id="fs">⛶</button><div id="sn"></div></div></div>
+<div id="ui"><div id="audio-status" hidden><span id="audio-message" role="status"></span><button id="audio-retry" hidden>ลองโหลดอีกครั้ง</button></div><div id="sub"></div><div id="scrub-row"><span id="time-cur">00:00</span><div id="scrub" role="slider" aria-label="แถบเวลา" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><div id="scrub-track"><div id="scrub-fill"></div><div id="scrub-thumb"></div></div><div id="scrub-tip" hidden>00:00</div></div><span id="time-tot">00:00</span></div><div id="bar"><button id="prev">⏮ ก่อนหน้า</button><button id="pp">⏸ หยุด</button><button id="next">ถัดไป ⏭</button><div id="dots"></div><button id="cc" aria-pressed="true" title="เปิด/ปิดคำบรรยาย">💬 คำบรรยาย</button><button id="mute">🔊 เสียง</button><button id="fs">⛶</button><div id="sn"></div></div></div>
 <script src="player.js"></script>
 
 </body></html>
