@@ -1,3 +1,4 @@
+body.in-city #hud .brand { opacity: 0 !important; }
 .city-view {
   position: absolute;
   inset: 0;
@@ -80,6 +81,14 @@
   transform: translate(-50%, -50%) scale(var(--hub-scale, 1));
   transform-origin: center center;
 }
+@keyframes city-hub-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes city-hub-glow {
+  0%, 100% { box-shadow: 0 8px 26px rgba(0, 0, 0, 0.52), 0 0 24px rgba(242, 199, 110, 0.42); }
+  50% { box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55), 0 0 38px rgba(104, 241, 208, 0.58); }
+}
 .city-hub-orb {
   position: relative;
   width: 112px;
@@ -88,6 +97,7 @@
   background: radial-gradient(circle, rgba(22, 48, 70, 0.94), rgba(10, 22, 36, 0.96));
   border: 2.5px solid #f2c76e;
   box-shadow: 0 8px 26px rgba(0, 0, 0, 0.52), 0 0 28px rgba(242, 199, 110, 0.45);
+  animation: city-hub-glow 3.4s ease-in-out infinite;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -98,6 +108,7 @@
   inset: -11px;
   border-radius: 50%;
   border: 2px dashed rgba(104, 241, 208, 0.72);
+  animation: city-hub-spin 26s linear infinite;
 }
 .city-hub-orb img {
   width: 76px;
@@ -207,8 +218,7 @@
   pointer-events: none;
 }
 .city-info[data-side="left"] { left: 56px; right: auto; }
-.city-view .city-steps { display: none; }
-.city-view[data-beat="track"] .city-steps { display: grid; }
+.city-steps:empty { display: none; }
 .city-school-report {
   display: flex;
   flex-wrap: wrap;
@@ -242,27 +252,27 @@
 }
 .city-steps {
   list-style: none;
-  margin: 14px 0 0;
+  margin: 12px 0 0;
   padding: 0;
   display: grid;
-  gap: 9px;
+  gap: 7px;
 }
 .city-steps li {
   position: relative;
-  padding: 9px 11px 9px 38px;
-  min-height: 45px;
+  padding: 7px 11px 7px 34px;
+  min-height: 36px;
   border: 1px solid #bde9e51e;
   border-radius: 9px;
   background: #071a2569;
   color: #aec1c8;
-  font-size: 21px;
+  font-size: 19px;
   line-height: 1.3;
 }
 .city-steps li::before {
   content: "";
   position: absolute;
-  left: 14px;
-  top: 17px;
+  left: 13px;
+  top: 14px;
   width: 9px;
   height: 9px;
   border-radius: 50%;
@@ -322,7 +332,30 @@
   transform: translate(-50%, -50%);
 }
 .city-dispatch-map .city-dispatch-incident { background: #ff794f; }
+.city-dispatch-legend {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 16px;
+  color: #d8ebef;
+}
+.city-dispatch-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.city-dispatch-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid #fff;
+}
+.city-dispatch-legend .dot-incident { background: #ff794f; }
+.city-dispatch-legend .dot-patrol { background: #38aaff; }
 
 @media (prefers-reduced-motion: reduce) {
   .city-info { transform: none !important; }
+  .city-hub-orb, .city-hub-orb::before { animation: none !important; }
 }

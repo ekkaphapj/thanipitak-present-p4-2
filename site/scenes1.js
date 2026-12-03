@@ -9,7 +9,7 @@
   S.k(r1, [[0, { r: 0 }], [D, { r: 50 }]], 'lin'); S.k(r2, [[0, { r: 0 }], [D, { r: -30 }]], 'lin');
   const logo = h(`<img src="assets/thani-logo.png" class="abs" style="left:225px;top:263px;width:520px;height:563px;object-fit:contain">`);
   S.show(logo, .35, { y: 40, s: .86, d: 1.1 });
-  S.f(lt => { logo.style.marginTop = (Math.sin(lt * 1.1) * 7).toFixed(2) + 'px'; document.querySelector('#hud .brand').style.opacity = clamp((lt - 6.2) / .8); });
+  S.f(lt => { logo.style.marginTop = (Math.sin(lt * 1.1) * 7).toFixed(2) + 'px'; document.querySelector('#hud .brand').style.opacity = clamp((lt - (D - 1.4)) / .8); });
   const t = txt(900, 290, 980, 'abs', '', 'font-weight:800;font-size:176px;line-height:1.25');
   S.words(t, 'ธานีพิทักษ์', .8, .12, { y: 40, d: .9, span: 'background:linear-gradient(180deg,#fff3d1,#f2c76e 70%,#c89232);-webkit-background-clip:text;color:transparent' });
   const s1 = txt(904, 520, 960, 'abs', '', 'font-weight:600;font-size:56px;line-height:1.35');

@@ -126,14 +126,17 @@ function bgFrame(t) {
 let TOTAL = 0;
 window.seek = async function (t) {
   bgFrame(t);
+  let inCity = false;
   for (const S of SCENES) {
     const act = t >= S.start - .03 && t <= S.end + .03;
     if (!act) { if (S._on !== false) { S.root.style.display = 'none'; S._on = false; } continue; }
+    if (S.name === 'city3d') inCity = true;
     if (S._on !== true) { S.root.style.display = 'block'; S._on = true; }
     applyEl(S.root, t);
     S.els.forEach(el => applyEl(el, t));
     const lt = t - S.start; for (const fn of S.fns) fn(lt, t);
   }
+  document.body.classList.toggle('in-city', inCity);
   const pg = document.getElementById('prog'); if (pg) pg.style.width = (100 * clamp(t / TOTAL)) + '%';
   const ro = document.getElementById('clock'); if (ro) ro.textContent = t.toFixed(2) + ' / ' + TOTAL.toFixed(1);
   window._t = t;

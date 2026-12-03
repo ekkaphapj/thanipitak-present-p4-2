@@ -91,11 +91,11 @@
       follow: [4.6, 1],
       cast: [
         local.family, local.patient,
-        track('nurse', 2.6, 6.9, [[433, 655], [478, 666], home.nurse]),
-        track('volunteer', 3.2, 7.5, [[414, 643], [458, 655], home.volunteer]),
+        track('nurse', 2.6, 6.9, [[448, 660], [492, 668], home.nurse]),
+        track('volunteer', 3.2, 7.5, [[392, 646], [446, 660], home.volunteer]),
       ],
       wires: [
-        wire(.4, 3.6, 'teal', [[750, 355], [536, 476], [470, 648], [433, 655]]),
+        wire(.4, 3.6, 'teal', [[750, 355], [536, 476], [470, 648], [448, 660]]),
         wire(2.5, 8.5, 'teal', [[419, 658], [472, 669], [546, 675]]),
       ],
     },
@@ -132,8 +132,8 @@
       title: 'ทีมพื้นที่มาเยี่ยมร่วมกัน', note: 'ผู้ได้รับแจ้งมาประเมินอาการและประสานการดูแล',
       cast: [
         local.family, local.patient,
-        track('nurse', 1.4, 5.1, [[445, 655], [488, 665], home.nurse]),
-        track('volunteer', 1.6, 5.6, [[415, 643], [464, 659], home.volunteer]),
+        track('nurse', 1.4, 5.1, [[452, 660], [492, 668], home.nurse]),
+        track('volunteer', 1.6, 5.6, [[394, 646], [448, 660], home.volunteer]),
         track('headman', 1.1, 5, [[880, 708], [760, 694], [684, 689]]),
       ],
     },
@@ -149,7 +149,7 @@
         wire(1.1, 7.8, 'amber', [[820, 704], [960, 722], [1095, 728], [1110, 704]]),
         wire(2.2, 8.2, 'amber', [[1198, 739], [1155, 732], [1135, 704]]),
         wire(3.3, 8.6, 'amber', [[1330, 710], [1295, 756], [1165, 744], [1122, 716]]),
-        wire(5.0, 9.0, 'teal', [[1122, 652], [920, 510], [750, 355]]),
+        wire(4.4, 9.2, 'teal', [[1122, 695], [1068, 560], [925, 445], [750, 355]]),
       ],
     },
     {
@@ -202,15 +202,18 @@
         track('police', 1.2, 8.9, patrolRoute, undefined, undefined, 'สายตรวจ'),
         track('police', 1.5, 7.5, [[683, 706], [764, 718], [908, 732]], undefined, undefined, 'สายตรวจ'),
       ],
-      wires: [wire(1.2, 10.9, 'blue', patrolRoute)],
+      wires: [
+        wire(1.2, 10.9, 'blue', patrolRoute),
+        wire(1.5, 10.5, 'blue', [[683, 706], [764, 718], [908, 732]]),
+      ],
     },
     {
-      key: 'school', group: 'school', step: 0, focus: [1330, 462, 1.11], pins: ['school'], color: 'blue', inset: 'school-report',
+      key: 'school', group: 'school', step: 0, focus: [1145, 455, .90], pins: ['school', 'building', 'hub'], color: 'blue', inset: 'school-report',
       title: 'ครูและนักเรียนแจ้งเหตุได้', note: 'แจ้งจากมือถือหรือสแกนคิวอาร์โค้ด แล้วระบุอาคารที่เกิดเหตุ',
       cast: [at('teacher', 1288, 557, 'blue', 'แจ้งเหตุ'), local.student, at('student', 1425, 600)],
       wires: [
         wire(1.6, 8.7, 'blue', [[1288, 557], [1295, 488], [1378, 413]]),
-        wire(3.4, 8.7, 'blue', [[1378, 413], [1160, 418], [930, 425]]),
+        wire(3.4, 8.7, 'blue', [[1378, 413], [1060, 385], [750, 355]]),
       ],
     },
     {
@@ -261,11 +264,14 @@
       title: 'ทีมพื้นที่มาช่วยดูแล', note: 'ผู้รับผิดชอบเห็นพิกัดและข้อมูลที่จำเป็นก่อนเข้าช่วย',
       cast: [
         local.family, local.patient,
-        track('police', 1.1, 6.7, [[414, 640], [470, 662], [518, 672]], 'blue', 'เข้าช่วยเหลือ', 'สายตรวจ'),
-        track('nurse', 1.7, 7.3, [[438, 654], [495, 673], home.nurse]),
+        track('police', 1.1, 6.7, [[394, 636], [456, 660], [496, 672]], 'blue', 'เข้าช่วยเหลือ', 'สายตรวจ'),
+        track('nurse', 1.7, 7.3, [[446, 658], [496, 673], home.nurse]),
         track('headman', 2.1, 7.7, [[880, 708], [760, 694], [684, 689]]),
       ],
-      wires: [wire(1.1, 9.5, 'teal', [[414, 640], [470, 662], [518, 672], [546, 675]])],
+      wires: [
+        wire(1.1, 9.5, 'teal', [[394, 636], [456, 660], [518, 672], [546, 675]]),
+        wire(2.1, 9.5, 'teal', [[880, 708], [760, 694], [684, 689]]),
+      ],
     },
     {
       key: 'closing', side: 'right', focus: wide, pins: ['police', 'health', 'hub', 'school', 'headmanOffice'], color: 'teal',
@@ -337,9 +343,14 @@
   const schoolPlan = document.createElement('div');
   schoolPlan.className = 'city-school-plan';
   schoolPlan.innerHTML = '<div>อาคาร A</div><div class="city-school-target">อาคาร B<span>ชั้น 2</span></div><div class="city-school-yard">ลานหน้าโรงเรียน</div>';
+  const dispatchWrap = document.createElement('div');
   const dispatchMap = document.createElement('div');
   dispatchMap.className = 'city-dispatch-map';
   dispatchMap.innerHTML = '<span class="city-dispatch-incident"></span><span></span><span></span>';
+  const dispatchLegend = document.createElement('div');
+  dispatchLegend.className = 'city-dispatch-legend';
+  dispatchLegend.innerHTML = '<span><i class="dot-incident"></i>จุดเกิดเหตุ</span><span><i class="dot-patrol"></i>สายตรวจกำลังเข้าพื้นที่</span>';
+  dispatchWrap.append(dispatchMap, dispatchLegend);
   const dispatchDots = [...dispatchMap.children];
   const insetPos = (node, x, y) => {
     node.style.left = 100 * x / mapWidth + '%';
@@ -360,7 +371,7 @@
       item.textContent = title;
       return item;
     }));
-    const views = {school: schoolPlan, dispatch: dispatchMap, 'school-report': schoolReport};
+    const views = {school: schoolPlan, dispatch: dispatchWrap, 'school-report': schoolReport};
     inset.replaceChildren(...(beat.inset ? [views[beat.inset]] : []));
     Object.entries(sites).forEach(([key, site]) => { site.element.hidden = !beat.pins.includes(key); });
     beat.cast.forEach((actor, i) => {
